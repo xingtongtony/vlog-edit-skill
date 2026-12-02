@@ -13,7 +13,8 @@
 | Demucs + librosa | 虚拟环境 `~/.venvs/tts` | 把成片拆成人声/音乐两轨（`python -m demucs --two-stems=vocals -d mps`，13 分钟约 30 秒）；分析节拍、换歌点。脚本 `scripts/analysis/music_analysis.py` |
 | wav2vec2 中文 CTC 模型 + pypinyin | 模型在 `~/.cache/vlog-models/wav2vec2-zh`（`jonatasgrosman/wav2vec2-large-xlsr-53-chinese-zh-cn`，Apache-2.0，1.3 GB），跑在 `~/.venvs/tts`（torch + transformers） | 旁白录音逐字对齐、找卡顿和重复（`narration_align.py`）。下载：huggingface.co 走代理只有 150 KB/s、hf_xet 会卡在 0 字节；用 `hf-mirror.com` 直连（`env -u HTTPS_PROXY curl --noproxy '*'`），8 路 `-r` 分段并行约 5 MB/s，下完核对 `x-linked-etag`（SHA-256） |
 | pymatting | `~/.venvs/tts`（`pip install pymatting`，MIT） | 封面抠图的发丝级边缘：`refine_matte.py` 用 Vision 的轮廓做三分图，closed-form matting 算半透明，`estimate_foreground_ml` 去掉发丝里原背景的颜色 |
-| Qwen3-TTS | 虚拟环境 `~/.venvs/tts`（Python 3.12 + mlx-audio） | 中文 AI 配音，只用来试听，成片不用 AI 配音；模型 `mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16` |
+| Qwen3-TTS | 虚拟环境 `~/.venvs/tts`（Python 3.12 + mlx-audio） | 克隆片主声音的旁白（`scripts/tts_narration.py`，模型 `~/.cache/vlog-models/Qwen3-TTS-1.7B-Base`，Apache-2.0）；通用音色 `mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16` 只用来试听 |
+| VoxCPM2 | 已删（2026-11-15）；要用时 `scripts/fetch_model.sh mlx-community/VoxCPM2-bf16 ~/.cache/vlog-models/VoxCPM2-bf16`（openbmb，Apache-2.0，48 kHz） | 备选克隆模型（`--engine voxcpm2`）；这台 M5 Pro 上 1 秒语音要算 25–100 秒，比 Qwen3 慢一个数量级 |
 
 ## 注意事项
 
@@ -148,3 +149,15 @@
 - **Vision 逐帧抠图不稳**：每一帧单独判断主体，画面里有几个候选（边缘半个人、驶过的卡车、摩托）时会来回跳，一半的帧漏掉卡车。量法：每帧算字所在区域被挡住的比例，相邻帧在 0 和 0.6 之间跳就是在闪。办法：只把字周围的区域交给 Vision；`largest=True` 只留最大的一块；前后三帧取中值
 - **拍子用 librosa 算**（在 `~/.venvs/tts`），慢歌有时测出两倍速：按拍子间隔的中位数换算成约 0.65 秒一刀，不要直接隔一个取一个
 - **片名动画是带透明通道的视频**：`kinetic_type.py` 逐帧在 2 倍尺寸上画，再缩小，字的移动是亚像素的，不抖；渲染器把它像光晕一样压在镜头上，可以跨过剪切点。剪映导出时先合成到黑底上，用“滤色”混合放在漏光那条轨上
+
+## 克隆片主声音的旁白（香港，2026-11-14）
+
+片主要求“用模拟我的嗓音”配旁白，而且要“一听都不会有 AI 的感觉”。做法和量出来的数：
+
+- **样本用片主自己录的旁白**（巴厘岛 `recordings/v7/p08.wav`，10.7 秒，安静房间、手机录、卡顿已剪掉），不用对着运动相机的街头口播：模型会把风声、车声和口播的随意语气一起学进去
+- **怎么量像不像**：Qwen3-TTS 自带的说话人编码器算余弦相似度。片主两段真录音互比 0.989–0.995；同一句话 Qwen3 克隆 0.985–0.987、VoxCPM2 0.981–0.985。读字准确度用 wav2vec2 CTC 听写后按拼音比：Qwen3 1.00，VoxCPM2 0.955（"龙脊"听成"隆几"一类不算错，拼音近似）
+- **速度**：Qwen3 每秒语音约 6 秒计算；VoxCPM2 25–100 秒（参考音频越长越慢，ref + prompt 两份参考时最慢）。给 VoxCPM2 的扩散估计器套 `mx.compile` 反而更慢（每步重新编译）
+- **整段生成、每段多遍、挑最好的一遍**：逐句生成会在每个接口把语调重置；`tts_narration.py` 按段生成，每段默认 2 遍，按“读字准确度 + 声纹相似度 − 超过 0.9 秒的停顿 − 偏离 3.4–5 字/秒的语速”打分，选中的那遍按片主录音的响度标准化，再用 `narration_align.realize()` 逐字对时间，写成和 `narration_cut.py` 一样的 `narration.json`，`b.use_narration()` 直接用
+- **数字按读法喂给模型**（2024 → 二零二四），字幕仍显示阿拉伯数字；读法要特殊的段落用 `--say "段落开头=读法"`
+- **下载模型**：`scripts/fetch_model.sh <org/repo> <目录>`，hf-mirror.com 直连、8 路分段、按 SHA-256 校验。有一路连接会卡死（Qwen3 下载时一段停在 376 MB 不动 37 分钟），杀掉重跑会接着下
+- **发布**：《人工智能生成合成内容标识办法》2025-09-01 起施行，AI 合成的声音属于要标识的内容；发小红书时勾选“含 AI 生成内容”

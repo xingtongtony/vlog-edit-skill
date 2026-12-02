@@ -70,7 +70,9 @@ def make(clip, out):
              '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', proxy])
     if not os.path.exists(sheet):
         n = max(1, int(clip['duration'] // 4)); cols = 6; rows = max(1, -(-n // cols))
-        run([FF, '-y', '-i', proxy, '-vf', f'fps=1/4,scale=240:-2,tile={cols}x{rows}:padding=2', '-frames:v', '1', sheet])
+        try: run([FF, '-y', '-i', proxy, '-vf', f'fps=1/4,scale=240:-2,tile={cols}x{rows}:padding=2', '-frames:v', '1', sheet])
+        except subprocess.CalledProcessError:   # a sub-second Live Photo clip gives fps=1/4 no frame at all (HK c062, 0.67 s)
+            run([FF, '-y', '-i', proxy, '-vf', 'scale=240:-2', '-frames:v', '1', sheet])
     if clip['audio'] and not os.path.exists(wav):
         run([FF, '-y', '-i', proxy, '-vn', '-ac', '1', '-ar', '16000', wav])
     return cid

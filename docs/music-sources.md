@@ -52,7 +52,7 @@
 
 ## 薄荷岛验证过的歌（按场景）
 
-这些歌片主认可过，但**都已经用过，下一期不能再用**（见文末"每一期用过的歌"）。留着是为了按场景找同类的新歌。
+这些歌片主认可过，**可以根据场景和故事再次使用**（2026-12-02片主明确允许复用）。旧歌和新歌都从场景出发选择；文末使用记录用于了解历史，不作为排除名单。
 
 | 场景 | 歌 | 来源 / 授权 |
 |---|---|---|
@@ -85,13 +85,14 @@ Monplaisir（尤克里里）的这几张专辑整张都是 CC0，没用过的曲
 | Music for Creators: Summer Tropical House | 9% | — | 小调 | 只用于开场和结尾呼应 |
 | Shaloza: Mirihi / Maalhos / Waves | 16–31% | — | — | 不再用于海岛段落 |
 
-## 每一期用过的歌（下一期不要再用，2026-10-24 片主："音乐不要每次剪都是这几首"）
+## 每一期用过的歌（使用历史，可以复用；2026-12-02更新）
 
 | 项目 | 用过的歌 |
 |---|---|
 | 菲律宾薄荷岛（2026-10） | Monplaisir: On the road / Red Hair Blue Sky / Sincere Love / Stay Quiet / Hop / Time Gap / First / Je voudrais être un pigeon；Music for Creators: Summer Tropical House / Peaceful Background Acoustic / Happy Feel Good Acoustic Pop / Upbeat Inspiring Folk Acoustic Guitar |
 | 巴厘岛 v1（作废） | 同上一批，被片主否了 |
 | 巴厘岛 v2–v4 | Mixkit: Magical Moment / Traveling Along / A Happy Child / Forever in My Heart / Down the Hill / Slow Pop / Chillax / Relaxing Country / Swings and Slides / A Special Feeling；HoliznaCC0: Summer Felt Longer Then（FMA，CC0） |
-| 巴厘岛 v5（片主曲库，授权见本机 `music-library/LICENSES.md`） | replus《Hakumei》（主题，三段）、Chancla《Pode Ser》、Chancla, Oaty.《Búzios》、Youzee Music《春天是一首浪漫诗》、Erik Satie《Gymnopédie No.1》、Justin Hurwitz《Mia & Sebastian's Theme》、Seto《take me somewhere far away from here》、edbl, Joe Bae《breakfast in bed》、NeonMusic, 田由甲《春日海風》 |
+| 巴厘岛 v5（片主曲库，授权见本机 `music-library/LICENSES.md`） | replus《Hakumei》（主题，三段）、Chancla《Pode Ser》、Chancla, Oaty.《Búzios》、Youzee Music《春天是一首浪漫诗》、Erik Satie《Gymnopédie No.1》、Justin Hurwitz《Mia & Sebastian's Theme》、Seto《take me somewhere far away from here》、edbl, Joe Bae《breakfast in bed》、NeonMusic, 田由甲《春日海風》；v8 另加 idealism《another perspective》（原来漏记，香港 v2 因此重复用了，v3 换掉） |
+| 香港 v2–v6（2025-08 素材，2026-11 剪；片主曲库） | Chatomato《Soulful Lab》（主题，开场和结尾两段）、Lukrembo《This Is For You》（龙脊）、北北昼《ubiqitoushc》（第二天到廉政公署）。v6 试过片主买的陈奕迅《夕阳无限好》（龙脊日落）、《岁月如歌》（片尾），片主说“插得太生硬，没有情绪递进”，成片 v5 不用 |
 
-下一期先从 `projects/*/edl/*.json` 里列出用过的歌，排除掉再选。
+选歌时可查 `projects/*/edl/*.json` 了解使用历史，但不因用过而排除。优先考虑场景、情绪变化、节奏和对白；舒缓、古典或舞台感的音乐只在合适的段落使用，普通旅行和城市逛街以年轻、自然的音乐为起点。

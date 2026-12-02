@@ -14,7 +14,8 @@ MODEL = 'mlx-community/whisper-large-v3-turbo'
 
 # Phrases whisper invents over silence, wind, bubbles or music (subtitle-credit boilerplate it was trained on)
 BLACKLIST = ('请不吝点赞', '订阅', '明镜', '点点栏目', '字幕', '作词', '作曲', '李宗盛', '优优独播', 'YoYo Television',
-             'ご視聴', '감사합니다', 'Субтитры', 'DimaTorzok', '谢谢大家', '谢谢观看', 'Thank you', 'Thanks for watching', '音乐')
+             'ご視聴', '감사합니다', 'Субтитры', 'DimaTorzok', '谢谢大家', '谢谢观看', 'Thank you', 'Thanks for watching', '音乐',
+             'ありがとうございました', 'Cảm ơn các bạn')     # HK: restaurant and street noise
 
 def hallucination(seg):
     t = seg['text'].strip()
