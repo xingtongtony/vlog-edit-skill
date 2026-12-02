@@ -202,9 +202,14 @@ def place_pngs(card, W, H, tmp, k):
         p = f'{tmp}/place{k}_{len(outs)}.png'; im.save(p); outs.append(p)
     return outs
 
-def typewriter_png(text, sub, W, H, path, y=0.40):
+def typewriter_png(text, sub, W, H, path, y=0.40, font_hint=None):
     """Time stamp typed out ("05:31 AM_"), with an optional small line underneath once typing ends."""
-    s = H / 1080; im = Image.new('RGBA', (W, H)); f = ImageFont.truetype(MONO, round(54 * s)); x, y = W * 0.08, H * y
+    from font_coverage import missing
+    hint = (font_hint or text) + '_'
+    face = next((face for face in (MONO, FONT) if not missing(face, hint)), None)
+    if face is None: raise ValueError(f'typewriter has unsupported glyphs: {hint!r}')
+    if sub and missing(FONT, sub): raise ValueError(f'typewriter subtitle has unsupported glyphs: {sub!r}')
+    s = H / 1080; im = Image.new('RGBA', (W, H)); f = ImageFont.truetype(face, round(54 * s)); x, y = W * 0.08, H * y
     for fill, off in (((0, 0, 0, 110), 3 * s), ((255, 236, 200, 255), 0)):
         d = ImageDraw.Draw(im); spaced(d, x + off, y + off, text, f, fill, 6 * s)
         if sub: spaced(d, x + off + 4 * s, y + off + 82 * s, sub, ImageFont.truetype(FONT, round(38 * s)), fill, 8 * s)
@@ -657,7 +662,7 @@ def overlays_for(edl, tl, shots, fps, W, H, tmp):
     for k, cd in enumerate(edl.get('typewriter', [])):
         a = tl[cd['shot']] + cd.get('at', 0); step = cd.get('step', 0.07); txt = cd['text']
         for j in range(1, len(txt) + 1):
-            p = f'{tmp}/tw{k}_{j}.png'; typewriter_png(txt[:j] + '_', cd.get('sub') if j == len(txt) else None, W, H, p, y=cd.get('y', 0.40))
+            p = f'{tmp}/tw{k}_{j}.png'; typewriter_png(txt[:j] + '_', cd.get('sub') if j == len(txt) else None, W, H, p, y=cd.get('y', 0.40), font_hint=txt)
             b = a + j * step if j < len(txt) else a + cd['dur']
             ovs.append((p, a + (j - 1) * step, b, 0.0, 0.0 if j < len(txt) else 0.3))
     return ovs
